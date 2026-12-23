@@ -1,0 +1,1887 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.github/
+  agents/
+    claude.agent.md
+public/
+  file.svg
+  globe.svg
+  next.svg
+  vercel.svg
+  window.svg
+src/
+  app/
+    favicon.ico
+    globals.css
+    layout.tsx
+    page.tsx
+  components/
+    ui/
+      GlowButton.tsx
+      NodeCard.tsx
+      TerminalPrompt.tsx
+    AnimatedBackground.tsx
+    GraphConnection.tsx
+    GraphNode.tsx
+    Hero.tsx
+    InfoPanel.tsx
+    Navbar.tsx
+    ParticleSystem.tsx
+    Services.tsx
+    TerminalHero.tsx
+    TerminalHistory.tsx
+    TerminalInput.tsx
+    TerminalPlaceholder.tsx
+    terminalStore.tsx
+    TraversalPath.tsx
+    useTerminal.ts
+  data/
+    services.ts
+  lib/
+    animations.ts
+    graph.ts
+.gitignore
+AGENTS.md
+CLAUDE.md
+eslint.config.mjs
+next.config.ts
+package.json
+postcss.config.mjs
+README.md
+tsconfig.json
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".github/agents/claude.agent.md">
+---
+name: claude
+description: Describe what this custom agent does and when to use it.
+argument-hint: The inputs this agent expects, e.g., "a task to implement" or "a question to answer".
+# tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo'] # specify the tools this agent can use. If not set, all enabled tools are allowed.
+---
+
+<!-- Tip: Use /create-agent in chat to generate content with agent assistance -->
+
+Define what this custom agent does, including its behavior, capabilities, and any specific instructions for its operation.
+</file>
+
+<file path="src/components/ui/GlowButton.tsx">
+import { motion } from "framer-motion";
+
+interface GlowButtonProps {
+  label: string;
+  onClick: () => void;
+  active?: boolean;
+}
+
+export function GlowButton({ label, onClick, active = false }: GlowButtonProps) {
+  return (
+    <motion.button
+      whileHover={{ scale: 1.03, y: -2 }}
+      whileTap={{ scale: 0.97 }}
+      onClick={onClick}
+      className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+        active
+          ? "border-emerald-400/50 bg-emerald-500/10 text-emerald-300"
+          : "border-zinc-700 bg-zinc-900/70 text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
+      }`}
+    >
+      {label}
+    </motion.button>
+  );
+}
+</file>
+
+<file path="src/components/ui/NodeCard.tsx">
+interface NodeCardProps {
+  title: string;
+  summary: string;
+  accent: string;
+}
+
+export function NodeCard({ title, summary, accent }: NodeCardProps) {
+  return (
+    <div className={`rounded-2xl border border-zinc-800 bg-gradient-to-br ${accent} p-4`}>
+      <p className="text-sm font-semibold uppercase tracking-[0.2em] text-zinc-400">Service</p>
+      <h3 className="mt-2 text-lg font-semibold text-white">{title}</h3>
+      <p className="mt-2 text-sm text-zinc-400">{summary}</p>
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/ui/TerminalPrompt.tsx">
+interface TerminalPromptProps {
+  command: string;
+  subtext?: string;
+}
+
+export function TerminalPrompt({ command, subtext }: TerminalPromptProps) {
+  return (
+    <div className="absolute bottom-6 left-6 rounded-2xl border border-zinc-800 bg-zinc-950/80 px-4 py-3 text-sm shadow-lg backdrop-blur">
+      <p className="font-mono text-emerald-400">guest@lms-traverse:~$ {command}</p>
+      {subtext ? <p className="mt-1 text-zinc-500">{subtext}</p> : null}
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/AnimatedBackground.tsx">
+"use client";
+
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+
+const DOTS = Array.from({ length: 28 }, (_, index) => ({
+  id: index,
+  left: `${8 + (index % 7) * 12}%`,
+  top: `${10 + Math.floor(index / 7) * 13}%`
+}));
+
+export function AnimatedBackground() {
+  const [cursor, setCursor] = useState({ x: 0, y: 0 });
+
+  const connections = useMemo(() => {
+    return DOTS.filter((dot) => {
+      const dx = cursor.x - parseFloat(dot.left);
+      const dy = cursor.y - parseFloat(dot.top);
+      return Math.hypot(dx, dy) < 20;
+    }).map((dot) => ({
+      id: dot.id,
+      x1: parseFloat(dot.left),
+      y1: parseFloat(dot.top),
+      x2: cursor.x,
+      y2: cursor.y
+    }));
+  }, [cursor]);
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+      onMouseMove={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        setCursor({ x: ((event.clientX - bounds.left) / bounds.width) * 100, y: ((event.clientY - bounds.top) / bounds.height) * 100 });
+      }}
+      onMouseLeave={() => setCursor({ x: 0, y: 0 })}
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.16),transparent_36%)]" />
+      <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.12),transparent_50%)]" />
+
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {connections.map((connection) => (
+          <motion.line
+            key={connection.id}
+            x1={connection.x1}
+            y1={connection.y1}
+            x2={connection.x2}
+            y2={connection.y2}
+            stroke="rgba(16,185,129,0.35)"
+            strokeWidth="0.25"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25 }}
+          />
+        ))}
+      </svg>
+
+      {DOTS.map((dot) => (
+        <motion.div
+          key={dot.id}
+          className="absolute h-[2px] w-[2px] rounded-full bg-emerald-400/60"
+          style={{ left: dot.left, top: dot.top }}
+          animate={{ opacity: [0.35, 0.8, 0.35] }}
+          transition={{ duration: 3 + (dot.id % 4), repeat: Number.POSITIVE_INFINITY }}
+        />
+      ))}
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/GraphConnection.tsx">
+import { motion } from "framer-motion";
+import { pathVariants } from "@/lib/animations";
+import { getPathD, type GraphNodePosition } from "@/lib/graph";
+
+interface GraphConnectionProps {
+  from: GraphNodePosition;
+  to: GraphNodePosition;
+  isActive?: boolean;
+}
+
+export function GraphConnection({ from, to, isActive = false }: GraphConnectionProps) {
+  const path = getPathD(from, to);
+
+  return (
+    <>
+      <motion.path
+        d={path}
+        fill="none"
+        stroke={isActive ? "#34d399" : "rgba(255,255,255,0.16)"}
+        strokeWidth={isActive ? 2.5 : 1.2}
+        strokeLinecap="round"
+        initial="hidden"
+        animate="visible"
+        variants={pathVariants}
+        className="transition-all"
+      />
+      {isActive && (
+        <motion.circle
+          r="0.8"
+          fill="#34d399"
+          initial={{ offsetDistance: "0%" }}
+          animate={{ offsetDistance: ["0%", "100%"] }}
+          transition={{ duration: 1.2, repeat: Number.POSITIVE_INFINITY, ease: "linear" }}
+          style={{ offsetPath: `path('${path}')` }}
+        />
+      )}
+    </>
+  );
+}
+</file>
+
+<file path="src/components/GraphNode.tsx">
+import { motion } from "framer-motion";
+import type { ServiceNode } from "@/data/services";
+import type { GraphNodePosition } from "@/lib/graph";
+
+interface GraphNodeProps {
+  node: ServiceNode;
+  position: GraphNodePosition;
+  isCurrent: boolean;
+  isGhost: boolean;
+  isLeaf: boolean;
+  onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
+}
+
+export function GraphNode({ node, position, isCurrent, isGhost, isLeaf, onSelect, onHover }: GraphNodeProps) {
+  return (
+    <motion.button
+      type="button"
+      layout
+      whileHover={{ scale: 1.06, y: -2, boxShadow: "0 0 28px rgba(16,185,129,0.16)" }}
+      whileTap={{ scale: 0.96 }}
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{
+        opacity: isGhost ? 0.32 : 1,
+        scale: isCurrent ? 1.05 : 1,
+        filter: isGhost ? "blur(1px)" : "blur(0px)"
+      }}
+      transition={{ type: "spring", stiffness: 220, damping: 24 }}
+      onClick={() => onSelect(node.id)}
+      onMouseEnter={() => onHover(node.id)}
+      onMouseLeave={() => onHover(null)}
+      className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center shadow-2xl backdrop-blur ${
+        isCurrent
+          ? "h-28 w-28 border-emerald-400/60 bg-zinc-950/95 text-white"
+          : isLeaf
+            ? "h-20 w-20 border-zinc-700 bg-zinc-900/85 text-zinc-200"
+            : "h-20 w-20 border-zinc-700 bg-zinc-900/85 text-zinc-200"
+      }`}
+      style={{ left: `${position.x}%`, top: `${position.y}%` }}
+    >
+      <span className="text-[9px] uppercase tracking-[0.25em] text-zinc-500">{node.badge}</span>
+      <span className="mt-1 max-w-[4.4rem] text-[0.7rem] font-semibold leading-none">{node.title}</span>
+    </motion.button>
+  );
+}
+</file>
+
+<file path="src/components/Hero.tsx">
+"use client";
+
+import { useEffect, useState } from "react";
+import Navbar from "@/components/Navbar";
+import TerminalHero from "@/components/TerminalHero";
+
+export default function Hero() {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (event: MouseEvent) => {
+      setMousePosition({ x: event.clientX, y: event.clientY });
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  return (
+    <section className="relative flex h-screen w-full flex-col justify-center overflow-hidden bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:16px_16px] bg-zinc-950">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.02]"
+        style={{
+          backgroundImage: "linear-gradient(120deg, rgba(255,255,255,0.9) 0%, transparent 50%, rgba(52,211,153,0.3) 100%)",
+          transform: `translate(${mousePosition.x * 0.008}px, ${mousePosition.y * 0.008}px)`,
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div
+          className="w-full select-none text-center text-[clamp(4rem,18vw,10rem)] font-black uppercase tracking-[0.4em] text-white/10"
+          style={{
+            transform: `translate(${mousePosition.x * 0.01}px, ${mousePosition.y * 0.01}px)`,
+          }}
+        >
+          LMS TRAVERSE
+        </div>
+      </div>
+      <Navbar />
+      <TerminalHero />
+    </section>
+  );
+}
+</file>
+
+<file path="src/components/InfoPanel.tsx">
+import { motion } from "framer-motion";
+import type { ServiceNode } from "@/data/services";
+import { panelVariants } from "@/lib/animations";
+
+interface InfoPanelProps {
+  service: ServiceNode;
+}
+
+export function InfoPanel({ service }: InfoPanelProps) {
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={panelVariants}
+      className="rounded-[1.75rem] border border-zinc-800 bg-zinc-900/70 p-6 shadow-2xl backdrop-blur"
+    >
+      <p className="text-sm uppercase tracking-[0.28em] text-emerald-400">Leaf node</p>
+      <h3 className="mt-3 text-2xl font-semibold text-white">{service.title}</h3>
+      <p className="mt-3 text-sm leading-7 text-zinc-400">{service.description}</p>
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        {service.technologies.map((tech) => (
+          <span key={tech} className="rounded-full border border-zinc-700 px-3 py-1 text-xs uppercase tracking-[0.2em] text-zinc-400">
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button className="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20">
+          {service.ctaLabel}
+        </button>
+        <button className="rounded-full border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-zinc-500 hover:text-white">
+          Contact us
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+</file>
+
+<file path="src/components/Navbar.tsx">
+"use client";
+
+import { useState } from "react";
+import { motion } from "framer-motion";
+import Link from "next/link";
+
+const navLinks = [
+  { name: "Home", path: "/" },
+  { name: "Services", path: "/services" },
+  { name: "Portfolio", path: "/portfolio" },
+  { name: "Contact", path: "/contact" },
+];
+
+export default function Navbar() {
+  const [activeTab, setActiveTab] = useState(navLinks[0].name);
+
+  return (
+    <header className="fixed inset-x-0 top-6 z-50 flex justify-center px-4">
+      <nav className="flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/40 px-2 py-2 shadow-xl backdrop-blur-md">
+        {navLinks.map((link) => {
+          const isActive = activeTab === link.name;
+
+          return (
+            <Link
+              key={link.name}
+              href={link.path}
+              onClick={() => setActiveTab(link.name)}
+              className="relative overflow-hidden rounded-full px-6 py-2 text-sm font-medium transition-colors"
+            >
+              {isActive && (
+                <motion.div
+                  layoutId="active-nav-bg"
+                  className="absolute inset-0 rounded-full border border-zinc-600 bg-zinc-800/80 shadow-sm backdrop-blur-xl"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
+              <span
+                className={`relative z-10 ${
+                  isActive ? "text-zinc-100" : "text-zinc-400 hover:text-zinc-100"
+                }`}
+              >
+                {link.name}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    </header>
+  );
+}
+</file>
+
+<file path="src/components/ParticleSystem.tsx">
+import { useMemo } from "react";
+
+export function ParticleSystem() {
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 14 }, (_, index) => ({
+        id: index,
+        left: `${8 + index * 6}%`,
+        top: `${12 + (index % 5) * 12}%`,
+        delay: index * 0.15
+      })),
+    []
+  );
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {particles.map((particle) => (
+        <div
+          key={particle.id}
+          className="absolute h-1.5 w-1.5 rounded-full bg-emerald-400/50"
+          style={{ left: particle.left, top: particle.top, animationDelay: `${particle.delay}s` }}
+        />
+      ))}
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/Services.tsx">
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { GraphConnection } from "@/components/GraphConnection";
+import { GraphNode } from "@/components/GraphNode";
+import { InfoPanel } from "@/components/InfoPanel";
+import { TraversalPath } from "@/components/TraversalPath";
+import { TerminalPrompt } from "@/components/ui/TerminalPrompt";
+import { services } from "@/data/services";
+import { fadeInUp } from "@/lib/animations";
+import { getTreeLayout, type ViewportSize } from "@/lib/graph";
+
+export default function Services() {
+  const reduceMotion = useReducedMotion();
+  const [selectedNodeId, setSelectedNodeId] = useState("lms-traverse");
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [viewport, setViewport] = useState<ViewportSize>({ width: 1400, height: 900 });
+
+  useEffect(() => {
+    const updateViewport = () => {
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+    };
+
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
+
+  const activeService = services[selectedNodeId] ?? services["lms-traverse"];
+  const childIds = useMemo(() => activeService.children ?? [], [activeService.children]);
+  const visibleNodeIds = useMemo(() => [selectedNodeId, ...childIds], [selectedNodeId, childIds]);
+  const traversalPath = useMemo(() => [selectedNodeId, ...childIds.slice(0, 2)], [selectedNodeId, childIds]);
+  const positions = useMemo(() => getTreeLayout(visibleNodeIds, viewport, selectedNodeId), [visibleNodeIds, viewport, selectedNodeId]);
+  const positionMap = useMemo(() => new Map(positions.map((position) => [position.id, position])), [positions]);
+  const isLeaf = childIds.length === 0;
+  const highlightedPath = hoveredNodeId && childIds.includes(hoveredNodeId) ? [selectedNodeId, hoveredNodeId] : [];
+
+  return (
+    <section id="services" className="relative overflow-hidden bg-zinc-950 px-6 py-24 text-white sm:px-8 lg:px-12">
+      <AnimatedBackground />
+
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-10">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={fadeInUp}
+          className="max-w-2xl"
+        >
+          <p className="text-sm uppercase tracking-[0.3em] text-emerald-400">Interactive tree</p>
+          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+            Traverse the system one layer at a time.
+          </h2>
+          <p className="mt-4 text-lg leading-8 text-zinc-400">
+            Each click reveals the next branch in the graph. Nothing is shown all at once, and every node becomes a decision point.
+          </p>
+        </motion.div>
+
+        <div className="grid gap-8 xl:grid-cols-[1.15fr_0.85fr]">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeInUp}
+            className="relative min-h-[560px] overflow-hidden rounded-[2rem] border border-zinc-800 bg-zinc-900/70 p-6 shadow-2xl backdrop-blur"
+          >
+            <LayoutGroup>
+              <TraversalPath path={traversalPath} />
+
+              <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                {childIds.map((childId) => {
+                  const from = positionMap.get(selectedNodeId);
+                  const to = positionMap.get(childId);
+                  if (!from || !to) return null;
+                  const isActive = highlightedPath.includes(childId) || highlightedPath.includes(selectedNodeId);
+                  return <GraphConnection key={`${selectedNodeId}-${childId}`} from={from} to={to} isActive={isActive} />;
+                })}
+              </svg>
+
+              <div className="absolute inset-0">
+                <motion.div
+                  layoutId="central-core"
+                  className="absolute left-1/2 top-5 flex h-24 w-24 -translate-x-1/2 flex-col items-center justify-center rounded-full border border-emerald-400/40 bg-zinc-950/95 text-center shadow-[0_0_25px_rgba(16,185,129,0.25)]"
+                  transition={{ type: "spring", stiffness: 220, damping: 24 }}
+                >
+                  <span className="text-[9px] uppercase tracking-[0.3em] text-emerald-400">LMS</span>
+                  <span className="mt-1 text-sm font-semibold text-white">Traverse</span>
+                </motion.div>
+
+                {visibleNodeIds.map((nodeId) => {
+                  const node = services[nodeId];
+                  const position = positionMap.get(nodeId);
+                  if (!node || !position) return null;
+                  const isCurrent = nodeId === selectedNodeId;
+                  const isGhost = !isCurrent;
+                  return (
+                    <GraphNode
+                      key={node.id}
+                      node={node}
+                      position={position}
+                      isCurrent={isCurrent}
+                      isGhost={isGhost}
+                      isLeaf={node.children.length === 0}
+                      onSelect={(id) => setSelectedNodeId(id)}
+                      onHover={setHoveredNodeId}
+                    />
+                  );
+                })}
+              </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeService.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28, ease: "easeOut" }}
+                >
+                  <TerminalPrompt command={activeService.title} subtext={reduceMotion ? "node selected" : "branching..."} />
+                </motion.div>
+              </AnimatePresence>
+            </LayoutGroup>
+          </motion.div>
+
+          <div className="space-y-6">
+            {isLeaf ? (
+              <InfoPanel service={activeService} />
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-[1.75rem] border border-zinc-800 bg-zinc-900/70 p-6 text-sm leading-7 text-zinc-400 shadow-2xl backdrop-blur"
+              >
+                Select a branch to continue the traversal. Each node reveals only the next layer beneath it.
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+</file>
+
+<file path="src/components/TerminalHero.tsx">
+"use client";
+
+import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import TerminalHistory from "@/components/TerminalHistory";
+import TerminalInput from "@/components/TerminalInput";
+import { useTerminal } from "@/components/useTerminal";
+import { TerminalProvider, useTerminalContext } from "@/components/terminalStore";
+
+function TerminalHeroContent() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { activeOutput, submitCommand } = useTerminal();
+  const terminal = useTerminalContext();
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void submitCommand(terminal.input);
+    }
+  };
+
+  return (
+    <div className="flex h-full w-full flex-col justify-center px-4 sm:px-6 md:px-16 lg:px-24" onClick={() => inputRef.current?.focus()}>
+      <div className="fixed left-6 top-6 flex gap-2 sm:left-8 sm:top-8">
+        <div className="h-3 w-3 rounded-full bg-red-500" />
+        <div className="h-3 w-3 rounded-full bg-yellow-500" />
+        <div className="h-3 w-3 rounded-full bg-green-500" />
+      </div>
+
+      <div className="relative z-10 flex w-full max-w-7xl flex-col items-stretch gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        <div className="max-w-2xl font-mono text-zinc-300 lg:w-[45%]">
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="mb-5 font-sans text-4xl font-semibold tracking-[-0.02em] text-white sm:text-5xl md:mb-6 md:text-7xl"
+          >
+            Command Your Digital Reality.
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: "easeOut" }}
+            className="text-base leading-7 text-zinc-500 sm:text-lg md:text-xl"
+          >
+            A premium command surface for navigating the next layer of your digital presence.
+          </motion.p>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
+          className="w-full lg:w-[55%]"
+        >
+          <div className="rounded-[1.75rem] border border-white/10 bg-white/5 p-4 shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-6">
+            <TerminalHistory history={terminal.history} activeOutput={activeOutput} isProcessing={terminal.isProcessing} />
+            <TerminalInput
+              value={terminal.input}
+              isProcessing={terminal.isProcessing}
+              isPaused={terminal.placeholderPaused}
+              cursorVisible={terminal.cursorVisible}
+              inputRef={inputRef}
+              onChange={(value) => {
+                terminal.setInput(value);
+                terminal.setPlaceholderPaused(value.length > 0);
+              }}
+              onKeyDown={handleKeyDown}
+              onFocus={() => terminal.setPlaceholderPaused(true)}
+            />
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
+export default function TerminalHero() {
+  return (
+    <TerminalProvider>
+      <TerminalHeroContent />
+    </TerminalProvider>
+  );
+}
+</file>
+
+<file path="src/components/TerminalHistory.tsx">
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import type { TerminalEntry } from "@/components/terminalStore";
+
+interface TerminalHistoryProps {
+  history: TerminalEntry[];
+  activeOutput: string;
+  isProcessing: boolean;
+}
+
+export default function TerminalHistory({ history, activeOutput, isProcessing }: TerminalHistoryProps) {
+  return (
+    <div className="flex min-h-[240px] flex-col gap-3 overflow-hidden rounded-2xl border border-white/10 bg-black/50 p-4 text-sm text-zinc-300 shadow-inner shadow-black/40">
+      <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.3em] text-zinc-500">
+        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+        <span>session / terminal</span>
+        {isProcessing ? <span className="ml-auto text-emerald-300">running...</span> : null}
+      </div>
+
+      <div className="space-y-2 font-mono">
+        <AnimatePresence initial={false}>
+          {history.map((entry) => (
+            <motion.div
+              key={entry.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className={entry.kind === "command" ? "text-emerald-300" : "whitespace-pre-wrap text-zinc-300"}
+            >
+              {entry.content}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+
+        {activeOutput ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="whitespace-pre-wrap text-zinc-200"
+          >
+            {activeOutput}
+          </motion.div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/TerminalInput.tsx">
+"use client";
+
+import { useEffect } from "react";
+import TerminalPlaceholder from "@/components/TerminalPlaceholder";
+
+interface TerminalInputProps {
+  value: string;
+  isProcessing: boolean;
+  isPaused: boolean;
+  cursorVisible: boolean;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  onChange: (value: string) => void;
+  onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void;
+  onFocus: () => void;
+}
+
+export default function TerminalInput({
+  value,
+  isProcessing,
+  isPaused,
+  cursorVisible,
+  inputRef,
+  onChange,
+  onKeyDown,
+  onFocus,
+}: TerminalInputProps) {
+  useEffect(() => {
+    if (!value) {
+      const timer = window.setTimeout(() => {
+        inputRef.current?.focus();
+      }, 30);
+      return () => window.clearTimeout(timer);
+    }
+  }, [inputRef, value]);
+
+  return (
+    <div className="mt-4 flex items-center rounded-2xl border border-white/10 bg-zinc-950/80 px-4 py-4 text-lg text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:text-xl md:text-2xl">
+      <span className="mr-3 whitespace-nowrap text-emerald-400">guest@lms-traverse:~$</span>
+      <div className="relative flex-1">
+        <input
+          ref={inputRef}
+          type="text"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={onKeyDown}
+          onFocus={onFocus}
+          disabled={isProcessing}
+          spellCheck={false}
+          autoComplete="off"
+          className="w-full border-none bg-transparent text-lg text-zinc-100 outline-none caret-emerald-400 sm:text-xl md:text-2xl"
+          aria-label="Terminal command input"
+        />
+
+        {!value ? <TerminalPlaceholder isPaused={isPaused} /> : null}
+
+        {value ? (
+          <span className={`ml-1 inline-block h-5 w-2 translate-y-0.5 ${cursorVisible ? "bg-emerald-400" : "bg-transparent"} sm:h-6 md:h-7`} />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/TerminalPlaceholder.tsx">
+"use client";
+
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+const placeholders = [
+  "type 'portfolio'",
+  "type 'services'",
+  "type 'contact'",
+  "type 'about'",
+  "type 'pricing'",
+  "type 'help'",
+];
+
+interface TerminalPlaceholderProps {
+  isPaused: boolean;
+}
+
+export default function TerminalPlaceholder({ isPaused }: TerminalPlaceholderProps) {
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) {
+      return;
+    }
+
+    const currentText = placeholders[placeholderIndex];
+    let timeout: number | undefined;
+
+    if (!isDeleting && charIndex < currentText.length) {
+      timeout = window.setTimeout(() => setCharIndex((value) => value + 1), 45);
+    } else if (isDeleting && charIndex > 0) {
+      timeout = window.setTimeout(() => setCharIndex((value) => value - 1), 28);
+    } else if (!isDeleting && charIndex === currentText.length) {
+      timeout = window.setTimeout(() => setIsDeleting(true), 1200);
+    } else if (isDeleting && charIndex === 0) {
+      timeout = window.setTimeout(() => {
+        setIsDeleting(false);
+        setPlaceholderIndex((value) => (value + 1) % placeholders.length);
+      }, 160);
+    }
+
+    return () => window.clearTimeout(timeout);
+  }, [charIndex, isDeleting, isPaused, placeholderIndex]);
+
+  const currentText = placeholders[placeholderIndex];
+
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center text-lg text-zinc-500 sm:text-xl md:text-2xl">
+      <span>{currentText.slice(0, charIndex)}</span>
+      <motion.span
+        animate={{ opacity: [1, 0] }}
+        transition={{ duration: 0.8, repeat: Number.POSITIVE_INFINITY }}
+        className="ml-1 inline-block h-5 w-2 translate-y-0.5 bg-emerald-400 sm:h-6 md:h-7"
+      />
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/terminalStore.tsx">
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
+
+export type TerminalEntry = {
+  id: string;
+  kind: "command" | "output";
+  content: string;
+};
+
+type TerminalContextValue = {
+  history: TerminalEntry[];
+  input: string;
+  placeholderPaused: boolean;
+  cursorVisible: boolean;
+  isProcessing: boolean;
+  setInput: Dispatch<SetStateAction<string>>;
+  setPlaceholderPaused: Dispatch<SetStateAction<boolean>>;
+  setCursorVisible: Dispatch<SetStateAction<boolean>>;
+  setProcessing: Dispatch<SetStateAction<boolean>>;
+  appendEntry: (entry: TerminalEntry) => void;
+  clearTerminal: () => void;
+};
+
+const STORAGE_KEY = "lms-traverse-terminal-state";
+
+const createEntry = (kind: TerminalEntry["kind"], content: string): TerminalEntry => ({
+  id: `${kind}-${Math.random().toString(36).slice(2, 10)}`,
+  kind,
+  content,
+});
+
+const defaultState = {
+  history: [] as TerminalEntry[],
+  input: "",
+  placeholderPaused: false,
+  cursorVisible: true,
+  isProcessing: false,
+};
+
+function readStoredState() {
+  if (typeof window === "undefined") {
+    return defaultState;
+  }
+
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (!stored) {
+      return defaultState;
+    }
+
+    const parsed = JSON.parse(stored) as Partial<typeof defaultState>;
+
+    return {
+      history: Array.isArray(parsed.history) ? parsed.history : defaultState.history,
+      input: typeof parsed.input === "string" ? parsed.input : defaultState.input,
+      placeholderPaused: typeof parsed.placeholderPaused === "boolean" ? parsed.placeholderPaused : defaultState.placeholderPaused,
+      cursorVisible: typeof parsed.cursorVisible === "boolean" ? parsed.cursorVisible : defaultState.cursorVisible,
+      isProcessing: typeof parsed.isProcessing === "boolean" ? parsed.isProcessing : defaultState.isProcessing,
+    };
+  } catch {
+    return defaultState;
+  }
+}
+
+const TerminalContext = createContext<TerminalContextValue | null>(null);
+
+export function TerminalProvider({ children }: { children: ReactNode }) {
+  const [history, setHistory] = useState<TerminalEntry[]>(() => readStoredState().history);
+  const [input, setInput] = useState<string>(() => readStoredState().input);
+  const [placeholderPaused, setPlaceholderPaused] = useState<boolean>(() => readStoredState().placeholderPaused);
+  const [cursorVisible, setCursorVisible] = useState<boolean>(() => readStoredState().cursorVisible);
+  const [isProcessing, setProcessing] = useState<boolean>(() => readStoredState().isProcessing);
+
+  useEffect(() => {
+    const snapshot = {
+      history,
+      input,
+      placeholderPaused,
+      cursorVisible,
+      isProcessing,
+    };
+
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+  }, [history, input, placeholderPaused, cursorVisible, isProcessing]);
+
+  const appendEntry = (entry: TerminalEntry) => {
+    setHistory((prev) => [...prev, entry]);
+  };
+
+  const clearTerminal = () => {
+    setHistory([]);
+    setInput("");
+    setPlaceholderPaused(false);
+    setCursorVisible(true);
+    setProcessing(false);
+  };
+
+  const value = useMemo<TerminalContextValue>(
+    () => ({
+      history,
+      input,
+      placeholderPaused,
+      cursorVisible,
+      isProcessing,
+      setInput,
+      setPlaceholderPaused,
+      setCursorVisible,
+      setProcessing,
+      appendEntry,
+      clearTerminal,
+    }),
+    [cursorVisible, history, input, isProcessing, placeholderPaused],
+  );
+
+  return <TerminalContext.Provider value={value}>{children}</TerminalContext.Provider>;
+}
+
+export function useTerminalContext() {
+  const context = useContext(TerminalContext);
+
+  if (!context) {
+    throw new Error("useTerminalContext must be used within TerminalProvider");
+  }
+
+  return context;
+}
+
+export { createEntry };
+</file>
+
+<file path="src/components/TraversalPath.tsx">
+import { motion } from "framer-motion";
+
+interface TraversalPathProps {
+  path: string[];
+}
+
+export function TraversalPath({ path }: TraversalPathProps) {
+  if (path.length < 2) return null;
+
+  return (
+    <div className="absolute inset-0 rounded-[2rem] border border-emerald-400/20" aria-hidden="true">
+      <motion.div
+        className="absolute inset-0 rounded-[2rem] bg-gradient-to-r from-emerald-500/10 via-transparent to-cyan-500/10"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4 }}
+      />
+      <div className="absolute left-8 top-8 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs uppercase tracking-[0.2em] text-emerald-300">
+        {path.join(" → ")}
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/components/useTerminal.ts">
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createEntry, useTerminalContext } from "@/components/terminalStore";
+
+const commandMap: Record<string, { description: string; path?: string; output: string[] }> = {
+  help: {
+    description: "Show available commands.",
+    output: [
+      "Available commands:",
+      "  help", 
+      "  clear",
+      "  portfolio",
+      "  services",
+      "  contact",
+      "  about",
+      "  pricing",
+      "  whoami",
+    ],
+  },
+  clear: {
+    description: "Clear the terminal screen.",
+    output: ["Terminal cleared."],
+  },
+  portfolio: {
+    description: "Open the portfolio experience.",
+    path: "/portfolio",
+    output: ["Initializing portfolio protocol...", "Traversing through the build archive...", "Loading the workspace..."],
+  },
+  services: {
+    description: "Open the services experience.",
+    path: "/services",
+    output: ["Initializing service matrix...", "Mapping the system routes...", "Loading the experience..."],
+  },
+  contact: {
+    description: "Open the contact experience.",
+    path: "/contact",
+    output: ["Initializing contact channel...", "Routing your signal...", "Connecting to the response layer..."],
+  },
+  about: {
+    description: "Open the about experience.",
+    path: "/about",
+    output: ["Initializing profile stack...", "Tracing the origin story...", "Preparing the overview..."],
+  },
+  pricing: {
+    description: "Open the pricing experience.",
+    path: "/pricing",
+    output: ["Initializing pricing engine...", "Calculating the package map...", "Loading the proposal..."],
+  },
+  whoami: {
+    description: "Identify the active operator.",
+    output: ["Identity established.", "Operator: guest"],
+  },
+};
+
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+export function useTerminal() {
+  const router = useRouter();
+  const terminal = useTerminalContext();
+  const [activeOutput, setActiveOutput] = useState("");
+  const [activeCommand, setActiveCommand] = useState("");
+
+  useEffect(() => {
+    if (!terminal.cursorVisible) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      terminal.setCursorVisible((value) => !value);
+    }, 500);
+
+    return () => window.clearInterval(interval);
+  }, [terminal]);
+
+  const typeOutput = useCallback(async (content: string) => {
+    setActiveOutput("");
+
+    for (const char of content) {
+      setActiveOutput((current) => current + char);
+      await wait(18);
+    }
+  }, []);
+
+  const submitCommand = useCallback(
+    async (rawValue: string) => {
+      const command = rawValue.trim().toLowerCase();
+      if (!command) {
+        return;
+      }
+
+      terminal.appendEntry(createEntry("command", `guest@lms-traverse:~$ ${command}`));
+      terminal.setInput("");
+      terminal.setProcessing(true);
+      terminal.setPlaceholderPaused(true);
+      setActiveCommand(command);
+      setActiveOutput("");
+
+      if (command === "clear") {
+        terminal.clearTerminal();
+        terminal.setProcessing(false);
+        return;
+      }
+
+      const action = commandMap[command];
+      if (!action) {
+        await typeOutput("Command not found. Try 'help' for a list of supported commands.");
+        terminal.appendEntry(createEntry("output", "Command not found. Try 'help' for a list of supported commands."));
+        terminal.setProcessing(false);
+        setActiveOutput("");
+        return;
+      }
+
+      const outputText = action.output.join("\n");
+      await typeOutput(outputText);
+      terminal.appendEntry(createEntry("output", outputText));
+      setActiveOutput("");
+
+      if (action.path) {
+        await wait(450);
+        router.push(action.path);
+      }
+
+      terminal.setProcessing(false);
+    },
+    [router, terminal, typeOutput],
+  );
+
+  return useMemo(
+    () => ({
+      activeCommand,
+      activeOutput,
+      submitCommand,
+    }),
+    [activeCommand, activeOutput, submitCommand],
+  );
+}
+</file>
+
+<file path="src/data/services.ts">
+export interface ServiceNode {
+  id: string;
+  title: string;
+  category: string;
+  summary: string;
+  description: string;
+  technologies: string[];
+  portfolioCount: string;
+  featuredProjects: string[];
+  deliveryTime: string;
+  ctaLabel: string;
+  children: string[];
+  accent: string;
+  badge: string;
+}
+
+export const services: Record<string, ServiceNode> = {
+  "lms-traverse": {
+    id: "lms-traverse",
+    title: "LMS Traverse",
+    category: "Root system",
+    summary: "A living digital graph for premium product design and growth systems.",
+    description:
+      "Traverse from the center into service domains and reveal the capabilities beneath each branch.",
+    technologies: ["Systems thinking", "Motion design", "Digital strategy"],
+    portfolioCount: "∞",
+    featuredProjects: ["Interactive experiences", "Brand systems"],
+    deliveryTime: "Instant",
+    ctaLabel: "Begin traversal",
+    children: ["website", "apk", "marketing"],
+    accent: "from-emerald-500/20 to-zinc-900",
+    badge: "Core"
+  },
+  website: {
+    id: "website",
+    title: "Website Development",
+    category: "Digital presence",
+    summary: "High-conversion websites, product launches, and polished brand ecosystems.",
+    description:
+      "We design and ship premium digital experiences with strong information architecture, conversion intelligence, and a future-ready front-end stack.",
+    technologies: ["Next.js", "Tailwind", "Framer Motion", "Headless CMS"],
+    portfolioCount: "32+ launches",
+    featuredProjects: ["LMS Traverse", "B2B SaaS Launch", "EdTech Platform"],
+    deliveryTime: "4-8 weeks",
+    ctaLabel: "Book a discovery call",
+    children: ["portfolio-websites", "business-websites", "school-websites", "enterprise-solutions"],
+    accent: "from-emerald-500/20 to-zinc-900",
+    badge: "Launch"
+  },
+  "portfolio-websites": {
+    id: "portfolio-websites",
+    title: "Portfolio Websites",
+    category: "Creative storytelling",
+    summary: "Immersive personal and studio sites designed to convert attention into trust.",
+    description:
+      "From visual storytelling to clear action paths, these sites are engineered for credibility, velocity, and memorability.",
+    technologies: ["React", "Animation", "CMS", "Performance"],
+    portfolioCount: "18+ sites",
+    featuredProjects: ["Creative Studios", "Freelancer Portfolios"],
+    deliveryTime: "2-4 weeks",
+    ctaLabel: "Start your portfolio",
+    children: [],
+    accent: "from-emerald-400/20 to-zinc-900",
+    badge: "Story"
+  },
+  "business-websites": {
+    id: "business-websites",
+    title: "Business Websites",
+    category: "Growth marketing",
+    summary: "Conversion-led websites for services, agencies, and modern companies.",
+    description:
+      "We build clarity-first websites with sharp positioning, elegant UX, and measurable funnel thinking.",
+    technologies: ["Next.js", "Analytics", "Lead flows", "SEO"],
+    portfolioCount: "11+ brands",
+    featuredProjects: ["Fintech", "Consulting", "B2B Services"],
+    deliveryTime: "3-6 weeks",
+    ctaLabel: "Plan your growth site",
+    children: [],
+    accent: "from-cyan-400/20 to-zinc-900",
+    badge: "Scale"
+  },
+  "school-websites": {
+    id: "school-websites",
+    title: "School Websites",
+    category: "Education platforms",
+    summary: "Learning-first experiences with structured navigation and admissions funnels.",
+    description:
+      "We translate educational goals into accessible, organized experiences that support both students and administrators.",
+    technologies: ["LMS", "Content architecture", "Accessible UI"],
+    portfolioCount: "9+ institutions",
+    featuredProjects: ["Campus portals", "Admissions hub"],
+    deliveryTime: "4-8 weeks",
+    ctaLabel: "Launch your school portal",
+    children: [],
+    accent: "from-violet-400/20 to-zinc-900",
+    badge: "Education"
+  },
+  "enterprise-solutions": {
+    id: "enterprise-solutions",
+    title: "Enterprise Solutions",
+    category: "Operational systems",
+    summary: "Connected software ecosystems for HR, inventory, finance, attendance, and custom workflows.",
+    description:
+      "We architect enterprise-grade products with robust internal logic, modular services, and thoughtful operational design.",
+    technologies: ["Node", "API design", "Automation", "Dashboards"],
+    portfolioCount: "6+ systems",
+    featuredProjects: ["HRMS", "Inventory", "Finance"],
+    deliveryTime: "6-12 weeks",
+    ctaLabel: "Design a custom platform",
+    children: [],
+    accent: "from-fuchsia-400/20 to-zinc-900",
+    badge: "Systems"
+  },
+  apk: {
+    id: "apk",
+    title: "APK Development",
+    category: "Mobile product engineering",
+    summary: "Native mobile apps, cross-platform builds, and polished customer experiences.",
+    description:
+      "We build high-performance Android and cross-platform applications with a strong product lens and scalable architecture.",
+    technologies: ["Kotlin", "Java", "Flutter", "Play Store"],
+    portfolioCount: "19+ apps",
+    featuredProjects: ["NFC Experience", "AI Assistant", "POS Platform"],
+    deliveryTime: "5-10 weeks",
+    ctaLabel: "Start your mobile app",
+    children: ["native-android", "flutter-apps", "nfc-apps", "ai-apps"],
+    accent: "from-cyan-500/20 to-zinc-900",
+    badge: "Build"
+  },
+  "native-android": {
+    id: "native-android",
+    title: "Native Android",
+    category: "Performance engineering",
+    summary: "Deeply optimized Android experiences tailored to complex product logic.",
+    description:
+      "We engineer native Android products that feel fast, secure, and purposeful from the first interaction.",
+    technologies: ["Kotlin", "Jetpack", "Material 3"],
+    portfolioCount: "12+ builds",
+    featuredProjects: ["Retail apps", "Field tools"],
+    deliveryTime: "4-6 weeks",
+    ctaLabel: "Request an Android build",
+    children: [],
+    accent: "from-cyan-400/20 to-zinc-900",
+    badge: "Android"
+  },
+  "flutter-apps": {
+    id: "flutter-apps",
+    title: "Flutter Apps",
+    category: "Cross-platform",
+    summary: "Beautiful, consistent experiences across iOS, Android, and web surfaces.",
+    description:
+      "Flutter lets us ship premium interfaces quickly while keeping the product experience cohesive across platforms.",
+    technologies: ["Flutter", "Dart", "CI/CD"],
+    portfolioCount: "7+ launches",
+    featuredProjects: ["Customer portals", "Marketplace apps"],
+    deliveryTime: "4-8 weeks",
+    ctaLabel: "Prototype with Flutter",
+    children: [],
+    accent: "from-sky-400/20 to-zinc-900",
+    badge: "Flutter"
+  },
+  "nfc-apps": {
+    id: "nfc-apps",
+    title: "NFC Applications",
+    category: "Connected experiences",
+    summary: "Tap-based product journeys for retail, access control, and smart interactions.",
+    description:
+      "We create frictionless NFC experiences that turn physical touchpoints into fluid digital moments.",
+    technologies: ["NFC", "Android", "Secure auth"],
+    portfolioCount: "5+ launches",
+    featuredProjects: ["Events", "Retail products"],
+    deliveryTime: "3-6 weeks",
+    ctaLabel: "Prototype an NFC flow",
+    children: [],
+    accent: "from-lime-400/20 to-zinc-900",
+    badge: "NFC"
+  },
+  "ai-apps": {
+    id: "ai-apps",
+    title: "AI Applications",
+    category: "Intelligence layer",
+    summary: "Smart copilots, assistants, and automation experiences that feel native to the product.",
+    description:
+      "We design AI features that simplify decision-making and create intuitive feedback loops for users.",
+    technologies: ["OpenAI", "Prompt design", "RAG"],
+    portfolioCount: "4+ releases",
+    featuredProjects: ["Assistant UI", "Knowledge copilots"],
+    deliveryTime: "6-10 weeks",
+    ctaLabel: "Explore AI product design",
+    children: [],
+    accent: "from-amber-400/20 to-zinc-900",
+    badge: "AI"
+  },
+  marketing: {
+    id: "marketing",
+    title: "Digital Marketing",
+    category: "Demand generation",
+    summary: "Growth systems for brand reach, campaigns, and retention strategy.",
+    description:
+      "We connect messaging, creative, and performance data so growth initiatives stay measurable, adaptive, and premium.",
+    technologies: ["SEO", "Google Ads", "Meta Ads", "Analytics"],
+    portfolioCount: "27+ campaigns",
+    featuredProjects: ["Brand launch", "Content ecosystem", "Paid acquisition"],
+    deliveryTime: "2-5 weeks",
+    ctaLabel: "Plan a growth sprint",
+    children: ["seo", "google-ads", "meta-ads", "content-strategy"],
+    accent: "from-fuchsia-500/20 to-zinc-900",
+    badge: "Scale"
+  },
+  seo: {
+    id: "seo",
+    title: "SEO",
+    category: "Visibility",
+    summary: "Search architecture and content strategy for discoverability and long-term growth.",
+    description:
+      "We blend technical SEO, on-page content, and product messaging into a growth-ready system.",
+    technologies: ["Technical SEO", "Content", "Schema"],
+    portfolioCount: "14+ plays",
+    featuredProjects: ["Editorial systems", "Growth pages"],
+    deliveryTime: "2-4 weeks",
+    ctaLabel: "Improve organic reach",
+    children: [],
+    accent: "from-emerald-400/20 to-zinc-900",
+    badge: "Search"
+  },
+  "google-ads": {
+    id: "google-ads",
+    title: "Google Ads",
+    category: "Performance media",
+    summary: "Smart campaign systems that convert demand into qualified action.",
+    description:
+      "We design search and display campaigns with sharp targeting, clear creative, and analytics feedback loops.",
+    technologies: ["Search", "Display", "Conversion tracking"],
+    portfolioCount: "9+ campaigns",
+    featuredProjects: ["Lead gen", "Product launch"],
+    deliveryTime: "1-3 weeks",
+    ctaLabel: "Accelerate paid search",
+    children: [],
+    accent: "from-sky-400/20 to-zinc-900",
+    badge: "Ads"
+  },
+  "meta-ads": {
+    id: "meta-ads",
+    title: "Meta Ads",
+    category: "Social growth",
+    summary: "Creative-first paid social systems for exploration, conversion, and retention.",
+    description:
+      "We turn social campaigns into compelling, measurable growth loops with modern creative systems.",
+    technologies: ["Paid social", "Creative testing", "Analytics"],
+    portfolioCount: "8+ campaigns",
+    featuredProjects: ["Instagram", "Meta funnels"],
+    deliveryTime: "1-3 weeks",
+    ctaLabel: "Scale social growth",
+    children: [],
+    accent: "from-pink-400/20 to-zinc-900",
+    badge: "Social"
+  },
+  "content-strategy": {
+    id: "content-strategy",
+    title: "Content Strategy",
+    category: "Narrative systems",
+    summary: "Editorial plans that support storytelling, demand capture, and thought leadership.",
+    description:
+      "We create content systems that keep your message sharp, your brand consistent, and your growth loop alive.",
+    technologies: ["Editorial planning", "Messaging", "Analytics"],
+    portfolioCount: "16+ systems",
+    featuredProjects: ["Thought leadership", "Campaign storytelling"],
+    deliveryTime: "2-4 weeks",
+    ctaLabel: "Build your content engine",
+    children: [],
+    accent: "from-orange-400/20 to-zinc-900",
+    badge: "Content"
+  }
+};
+
+export const serviceOrder: string[] = ["lms-traverse"];
+</file>
+
+<file path="src/lib/animations.ts">
+import type { Variants } from "framer-motion";
+
+export const fadeInUp: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
+};
+
+export const panelVariants: Variants = {
+  hidden: { opacity: 0, x: 24 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.45, ease: "easeOut" } }
+};
+
+export const nodeVariants: Variants = {
+  idle: { scale: 1, boxShadow: "0 0 0 rgba(16,185,129,0)" },
+  active: { scale: 1.04, boxShadow: "0 0 28px rgba(16,185,129,0.35)" },
+  hover: { scale: 1.02, y: -4 }
+};
+
+export const pathVariants: Variants = {
+  hidden: { pathLength: 0, opacity: 0.2 },
+  visible: { pathLength: 1, opacity: 1, transition: { duration: 0.6, ease: "easeOut" } }
+};
+</file>
+
+<file path="src/lib/graph.ts">
+import type { ServiceNode } from "@/data/services";
+
+export interface GraphNodePosition {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface ViewportSize {
+  width: number;
+  height: number;
+}
+
+export function getResponsivePositions(ids: string[], viewport: ViewportSize): GraphNodePosition[] {
+  const count = ids.length;
+  const radius = Math.max(18, Math.min(34, viewport.width < 768 ? 24 : 32));
+
+  return ids.map((id, index) => {
+    const angle = index * ((Math.PI * 2) / Math.max(count, 1)) - Math.PI / 2;
+    const x = 50 + Math.cos(angle) * radius;
+    const y = 50 + Math.sin(angle) * radius * 0.9;
+
+    return { id, x, y };
+  });
+}
+
+export function getTreeLayout(ids: readonly string[], viewport: ViewportSize, selectedId?: string): GraphNodePosition[] {
+  const isMobile = viewport.width < 768;
+
+  return ids.map((id, index) => {
+    if (selectedId && id === selectedId) {
+      return { id, x: 50, y: isMobile ? 16 : 16 };
+    }
+
+    const total = Math.max(ids.length - 1, 1);
+    const spread = isMobile ? 24 : 18;
+    const offset = (index - (total + 1) / 2) * spread;
+
+    return {
+      id,
+      x: 50 + offset,
+      y: isMobile ? 72 : 70
+    };
+  });
+}
+
+export function getPathD(from: GraphNodePosition, to: GraphNodePosition) {
+  const controlX = (from.x + to.x) / 2;
+  const controlY = Math.min(from.y, to.y) - 14;
+  return `M ${from.x} ${from.y} Q ${controlX} ${controlY} ${to.x} ${to.y}`;
+}
+
+export function buildTraversalPath(serviceId: string, services: Record<string, ServiceNode>) {
+  const node = services[serviceId];
+  if (!node) return [serviceId];
+
+  return [serviceId, ...node.children.filter((childId) => services[childId])];
+}
+</file>
+
+<file path="public/file.svg">
+<svg fill="none" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 13.5V5.41a1 1 0 0 0-.3-.7L9.8.29A1 1 0 0 0 9.08 0H1.5v13.5A2.5 2.5 0 0 0 4 16h8a2.5 2.5 0 0 0 2.5-2.5m-1.5 0v-7H8v-5H3v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1M9.5 5V2.12L12.38 5zM5.13 5h-.62v1.25h2.12V5zm-.62 3h7.12v1.25H4.5zm.62 3h-.62v1.25h7.12V11z" clip-rule="evenodd" fill="#666" fill-rule="evenodd"/></svg>
+</file>
+
+<file path="public/globe.svg">
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><g clip-path="url(#a)"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.27 14.1a6.5 6.5 0 0 0 3.67-3.45q-1.24.21-2.7.34-.31 1.83-.97 3.1M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.48-1.52a7 7 0 0 1-.96 0H7.5a4 4 0 0 1-.84-1.32q-.38-.89-.63-2.08a40 40 0 0 0 3.92 0q-.25 1.2-.63 2.08a4 4 0 0 1-.84 1.31zm2.94-4.76q1.66-.15 2.95-.43a7 7 0 0 0 0-2.58q-1.3-.27-2.95-.43a18 18 0 0 1 0 3.44m-1.27-3.54a17 17 0 0 1 0 3.64 39 39 0 0 1-4.3 0 17 17 0 0 1 0-3.64 39 39 0 0 1 4.3 0m1.1-1.17q1.45.13 2.69.34a6.5 6.5 0 0 0-3.67-3.44q.65 1.26.98 3.1M8.48 1.5l.01.02q.41.37.84 1.31.38.89.63 2.08a40 40 0 0 0-3.92 0q.25-1.2.63-2.08a4 4 0 0 1 .85-1.32 7 7 0 0 1 .96 0m-2.75.4a6.5 6.5 0 0 0-3.67 3.44 29 29 0 0 1 2.7-.34q.31-1.83.97-3.1M4.58 6.28q-1.66.16-2.95.43a7 7 0 0 0 0 2.58q1.3.27 2.95.43a18 18 0 0 1 0-3.44m.17 4.71q-1.45-.12-2.69-.34a6.5 6.5 0 0 0 3.67 3.44q-.65-1.27-.98-3.1" fill="#666"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>
+</file>
+
+<file path="public/next.svg">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 394 80"><path fill="#000" d="M262 0h68.5v12.7h-27.2v66.6h-13.6V12.7H262V0ZM149 0v12.7H94v20.4h44.3v12.6H94v21h55v12.6H80.5V0h68.7zm34.3 0h-17.8l63.8 79.4h17.9l-32-39.7 32-39.6h-17.9l-23 28.6-23-28.6zm18.3 56.7-9-11-27.1 33.7h17.8l18.3-22.7z"/><path fill="#000" d="M81 79.3 17 0H0v79.3h13.6V17l50.2 62.3H81Zm252.6-.4c-1 0-1.8-.4-2.5-1s-1.1-1.6-1.1-2.6.3-1.8 1-2.5 1.6-1 2.6-1 1.8.3 2.5 1a3.4 3.4 0 0 1 .6 4.3 3.7 3.7 0 0 1-3 1.8zm23.2-33.5h6v23.3c0 2.1-.4 4-1.3 5.5a9.1 9.1 0 0 1-3.8 3.5c-1.6.8-3.5 1.3-5.7 1.3-2 0-3.7-.4-5.3-1s-2.8-1.8-3.7-3.2c-.9-1.3-1.4-3-1.4-5h6c.1.8.3 1.6.7 2.2s1 1.2 1.6 1.5c.7.4 1.5.5 2.4.5 1 0 1.8-.2 2.4-.6a4 4 0 0 0 1.6-1.8c.3-.8.5-1.8.5-3V45.5zm30.9 9.1a4.4 4.4 0 0 0-2-3.3 7.5 7.5 0 0 0-4.3-1.1c-1.3 0-2.4.2-3.3.5-.9.4-1.6 1-2 1.6a3.5 3.5 0 0 0-.3 4c.3.5.7.9 1.3 1.2l1.8 1 2 .5 3.2.8c1.3.3 2.5.7 3.7 1.2a13 13 0 0 1 3.2 1.8 8.1 8.1 0 0 1 3 6.5c0 2-.5 3.7-1.5 5.1a10 10 0 0 1-4.4 3.5c-1.8.8-4.1 1.2-6.8 1.2-2.6 0-4.9-.4-6.8-1.2-2-.8-3.4-2-4.5-3.5a10 10 0 0 1-1.7-5.6h6a5 5 0 0 0 3.5 4.6c1 .4 2.2.6 3.4.6 1.3 0 2.5-.2 3.5-.6 1-.4 1.8-1 2.4-1.7a4 4 0 0 0 .8-2.4c0-.9-.2-1.6-.7-2.2a11 11 0 0 0-2.1-1.4l-3.2-1-3.8-1c-2.8-.7-5-1.7-6.6-3.2a7.2 7.2 0 0 1-2.4-5.7 8 8 0 0 1 1.7-5 10 10 0 0 1 4.3-3.5c2-.8 4-1.2 6.4-1.2 2.3 0 4.4.4 6.2 1.2 1.8.8 3.2 2 4.3 3.4 1 1.4 1.5 3 1.5 5h-5.8z"/></svg>
+</file>
+
+<file path="public/vercel.svg">
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1155 1000"><path d="m577.3 0 577.4 1000H0z" fill="#fff"/></svg>
+</file>
+
+<file path="public/window.svg">
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.5 2.5h13v10a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1zM0 1h16v11.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 0 12.5zm3.75 4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5M7 4.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0m1.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5" fill="#666"/></svg>
+</file>
+
+<file path="src/app/globals.css">
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+</file>
+
+<file path="src/app/layout.tsx">
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Create Next App",
+  description: "Generated by create next app",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">{children}</body>
+    </html>
+  );
+}
+</file>
+
+<file path="src/app/page.tsx">
+import Hero from "@/components/Hero";
+import Services from "@/components/Services";
+
+export default function Home() {
+  return (
+    <main className="relative overflow-x-hidden bg-zinc-950">
+      <Hero />
+      <Services />
+    </main>
+  );
+}
+</file>
+
+<file path=".gitignore">
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+</file>
+
+<file path="AGENTS.md">
+<!-- BEGIN:nextjs-agent-rules -->
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+<!-- END:nextjs-agent-rules -->
+</file>
+
+<file path="CLAUDE.md">
+@AGENTS.md
+</file>
+
+<file path="eslint.config.mjs">
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+</file>
+
+<file path="next.config.ts">
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
+</file>
+
+<file path="package.json">
+{
+  "name": "lms-traverse-website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "framer-motion": "^12.42.2",
+    "next": "16.2.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.2",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
+</file>
+
+<file path="postcss.config.mjs">
+const config = {
+  plugins: {
+    "@tailwindcss/postcss": {},
+  },
+};
+
+export default config;
+</file>
+
+<file path="README.md">
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+
+## Getting Started
+
+First, run the development server:
+
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+
+## Learn More
+
+To learn more about Next.js, take a look at the following resources:
+
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+
+## Deploy on Vercel
+
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+</file>
+
+<file path="tsconfig.json">
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+</file>
+
+</files>
