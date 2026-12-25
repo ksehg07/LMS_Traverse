@@ -1,0 +1,45 @@
+# LMS Traverse
+
+> LMS Traverse is an IT infrastructure consultancy and software engineering agency based in New Delhi, India (https://www.lmstraverse.in), uniting full-stack software engineering and physical IT infrastructure under one roof for growing businesses and institutions.
+
+## Core Divisions
+
+### Software Solutions (`/services/software`)
+- **Website Design & Development**: Responsive static and dynamic websites, accessible navigation, forms, and technical SEO architecture.
+- **Custom Business Software & Web Applications**: Multi-layer full-stack applications, role-based portals, internal workflow systems, REST APIs, and database integration.
+- **Mobile Application & APK Development**: Native Android applications and connected mobile workflows integrated with backend services.
+- **Deployment & Digital Infrastructure**: Domain and DNS configuration, cloud hosting, containerised deployments, reverse proxy routing, business email setup, and ongoing software maintenance.
+- **Digital Growth & Visibility**: Technical SEO, XML sitemaps, digital and social media marketing, and Google Business Profile setup and optimisation.
+
+### Hardware Infrastructure (`/services/hardware`)
+- **IT Infrastructure Planning & Establishment**: New office IT setup, workstation installation, computer and laptop procurement, and peripheral/printer deployment.
+- **Networking & Connectivity**: Business network planning, segmented LAN and enterprise Wi-Fi infrastructure, router/switch/access point configuration, and internet/intranet routing.
+- **Server & Storage Infrastructure**: Linux and Windows Server establishment, NAS and centralised storage solutions, automated backup architectures, and infrastructure documentation.
+- **Hardware Maintenance & Managed Services**: Business PC/laptop maintenance, chip-level hardware troubleshooting and repair, system refurbishment and upgrades, refurbished business hardware, and Annual Maintenance Contracts (AMC).
+
+## Web Engineering Packages (India)
+
+- **Starter Web (`₹3,999 + GST`)** — `/contact?plan=starter`
+  - 5-page responsive static website, custom brand UI, basic technical SEO & XML sitemap setup, mobile-first performance optimisation, contact form & social links integration.
+- **Growth Dynamic (`Starting at ₹9,999 + GST`)** — `/contact?plan=growth` *(Most Popular)*
+  - Dynamic database-driven web application, detailed per-page SEO metadata & automated sitemap, minimal high-performance UI animations, secure authentication & database integration, Email CRM & WhatsApp CRM integration.
+- **Enterprise Custom (`Custom Quote`)** — `/contact?plan=enterprise`
+  - Everything in Growth plus bespoke operations-aligned features, dedicated Admin Panel with role-based access control, real-time analytics dashboard, monthly technical SEO & performance audits, and priority developer consultation.
+- **Hardware, Networking & On-Site Server Deployment** — `/contact?division=hardware`
+  - Tailored business infrastructure quotes.
+
+## Key Routes
+
+- Home: `https://www.lmstraverse.in/`
+- Software Solutions: `https://www.lmstraverse.in/services/software`
+- Hardware Infrastructure: `https://www.lmstraverse.in/services/hardware`
+- Services Overview: `https://www.lmstraverse.in/services`
+- Portfolio & Case Studies: `https://www.lmstraverse.in/portfolio`
+- Contact & Quotes: `https://www.lmstraverse.in/contact`
+- Sitemap: `https://www.lmstraverse.in/sitemap.xml`
+- Robots: `https://www.lmstraverse.in/robots.txt`
+
+## Contact
+
+- Email: `contact@lmstraverse.in`
+- Location: New Delhi, India (Remote & On-Site)
